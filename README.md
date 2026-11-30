@@ -1,4 +1,4 @@
-# Math Arena v3 (v3.7)
+# Math Arena v3 (v3.8)
 
 A calm, step-by-step practice game for AMC 8 (Jan 24, 2027) and Math Kangaroo Level 3-4 (Mar 18, 2027), built as one
 web page (React + esbuild). The player types a nickname on the device; nothing else about him is stored or sent.
@@ -18,6 +18,30 @@ web page (React + esbuild). The player types a nickname on the device; nothing e
 Every file is under 3.5 MB (`tools/package.mjs` checks this) and there are fewer than 60 files. The packaging step also
 scrubs every file (and every file inside the zips) for internal hosts, tool names and paths, and fails on any hit.
 The service worker only handles its own files (and `kit/`), never `classic/` or `calm/`.
+
+## Simple & clear (v3.8)
+
+The same games, an easier UI. Every feature is kept: it moved, it was not deleted.
+
+- **Home:** one big **Continue** (today's next step: a quest in progress, memory checks, this week's Codex page, the
+  trick card, a mini boss, a book quest, the weekend mini mock, Contest Day on its weekday, the next level test, else a
+  quest), three doors (📖 **Learn** · 🏆 **Contest** · 🎓 **My progress**) and a small 📋 **More**.
+- **Learn:** continue the Codex; Codex pages (a list), Quest, Training camp, Homework helper (with a school-sync code).
+- **Contest:** Contest Day or the trail's next step; Contest trail, Kangaroo Comeback, Practice round, Race.
+- **My progress:** My diplomas; Levels & tests, Word Wall, Secret Treasures, Market; the realm path, relics and
+  today's plan as plain info.
+- **More** (a list): sound, look, name, quest road, the ocarina, the calm/ and classic/ versions, the Parent corner.
+- **The family top bar** (the same in all 4 family apps, `src/ui38/bar.jsx`): ← Back · title · ⏱ Today chip
+  (family-wallet 1.3 `mountTodayChip`) · wallet · ⚙ Grown-ups. Two rows on phones.
+- **Rules** (checked by test/rules38-e2e.mjs, test/quest38-rules-e2e.mjs, test/rules38-contest.mjs): one main button and
+  at most 5 tappable things per action screen (a problem's answers count as one; lists in `[data-list]` count as one),
+  instruction lines of at most 12 words, icons + words, body text 20 px, buttons at least 48 px, Check pinned on problem
+  screens. test/reach38-e2e.mjs proves every kid feature is at most 2 taps from Home.
+- **Learning time → tokens** (family-wallet 1.3 + family-sync 1.2, byte-identical): one tracker per page; minutes count
+  only on learning screens (problems, Codex pages, memory checks, practice, lessons, mocks, the camp).
+- **Single-file preview:** `node tools/preview.mjs` → dist-preview/math-arena-preview.html (one file, ≤ 1.6M characters,
+  plain inline scripts, a static poster first, a trimmed bank).
+- Old #routes (#contest, #comeback…, #cbtest), /calm/ and /classic/ keep working; saves and migrations are unchanged.
 
 ## Graduation (v3.7)
 
@@ -260,6 +284,7 @@ node test/unit.mjs                                 # game rules, bank, migration
 node test/contest-unit.mjs && node test/shop-unit.mjs && node test/fuzz.mjs   # contest, shop/secrets, 120 simulated quests
 node test/comeback-unit.mjs && node test/treasure-unit.mjs                      # Kangaroo Comeback, Secret Treasures
 node tools/build.mjs                               # -> dist/ (index.html, bank-<id>.js, kit/, sw.js, icons)
+node tools/preview.mjs                             # -> dist-preview/math-arena-preview.html (one self-contained file, <= 1.6M chars)
 ```
 Browser tests (need Playwright + Chromium): `test/quest-e2e.mjs` (setup, a full quest with a guardian, both screen sizes),
 `test/contest-e2e.mjs` (both Contest Day formats), `test/migration-e2e.mjs` (live-build save -> v3, backup/restore, offline),
@@ -276,7 +301,7 @@ looks, pause menu, mentor lesson, wounded guardian, weekly race, parent tips).
 | `src/skin.js`, `skinart.jsx`, `skin.css`, `scene.js`, `kit.js`, `music.js` | Looks (Parent corner > Settings > Look): **Hyrule** (default, fan art), **Starlit Grove** (the kit's original world, no outside characters) and **Classic** (the original starry look with Pip). Names, art, scenes and music change; problems never do |
 | `src/store.js`, `tabs.js` | Saving under `mathArena.v3.*`, migration, backups; one tab plays a quest at a time |
 | `bank/` | Problems as code. `families/*.mjs` (each family = one problem shape with several number sets, answers computed in code, most with an independent `verify()`), `guardians*.mjs`, `legacy.json` (the original 105). `BANK-GUIDE.md` is the authoring guide |
-| `tools/` | `build-bank.mjs` (checks + encodes the bank), `build.mjs` (bundles the site), `build-kit.mjs` (packs the kit), `verify-export.mjs` (questions without answers, for independent solvers), `bank-stats.mjs`, `fig-preview.mjs` |
+| `tools/` | `build-bank.mjs` (checks + encodes the bank), `build.mjs` (bundles the site), `preview.mjs` (the single-file preview), `build-kit.mjs` (packs the kit), `verify-export.mjs` (questions without answers, for independent solvers), `bank-stats.mjs`, `fig-preview.mjs` |
 | `kit-src/` | The Hyrule kit as delivered (drop 2, incl. `fallback/` = Starlit Grove). Only the files the app uses are packed into `dist/kit/` |
 
 ## Saves and migration
