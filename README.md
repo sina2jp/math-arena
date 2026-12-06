@@ -1,4 +1,4 @@
-# Math Arena v3 (v3.9)
+# Math Arena v3 (v4.0)
 
 A calm, step-by-step practice game for AMC 8 (Jan 24, 2027) and Math Kangaroo Level 3-4 (Mar 18, 2027), built as one
 web page (React + esbuild). The player types a nickname on the device; nothing else about him is stored or sent.
@@ -18,6 +18,45 @@ web page (React + esbuild). The player types a nickname on the device; nothing e
 Every file is under 3.5 MB (`tools/package.mjs` checks this) and there are fewer than 60 files. The packaging step also
 scrubs every file (and every file inside the zips) for internal hosts, tool names and paths, and fails on any hit.
 The service worker only handles its own files (and `kit/`), never `classic/` or `calm/`.
+
+## One focused path (v4.0)
+
+One 20-minute daily path instead of many doors. Nothing he earned or learned is lost: the same keys, read as they are
+(test/v4-migration-e2e.mjs opens a live-v3.9 storage snapshot); every older kid screen stays in the source behind a
+`FEATURE_*` flag (`src/v4/flags.js`), unreachable from his screens.
+
+- **Home** = exactly three big buttons: **Today** ("20 min" / "Step k of 3" / "Done ✓"), **Review** ("n to review" /
+  "All caught up"), **Play** (Speed Sprint). The family top bar stays: Back · title · ⏱ Today chip · the wallet 1.5
+  counter ("🎁 🪙 N": his tokens; a tap opens **My rewards**: tokens, today's plan, the grown-up's reward list, his
+  tickets) · ⚙ Grown-ups.
+- **Today** (`src/v4/today.js`, state in `mathArena.v3.today.v1`, per player, local day): a story beat (Navi, one line,
+  Start) → a warm-up of up to 3 items (missed items, then due memory-check pages) → the step: today's Codex page through
+  the usual page flow (3-item quick check; the lesson only after a miss; the 4-of-5 exit check with a transfer and a "why"
+  item; a fail re-teaches another way, then the check again) → **Done for today** (tokens today + wallet 1.5's "Next up").
+  Today's page: the grown-up's **this week's school topic** (grown-ups corner › School sync) > the School sync code's
+  class pages > the **Contest Path** week (AMC 8 weeks 1–8 to Jan 24, then Kangaroo weeks 1–8 to Mar 18) > his weakest
+  strand (word problems, fractions, geometry first). Saturdays are mock days: the mini mock (12 questions, 30 min); the
+  full AMC 8 mock (25 in 40) on Sat Jan 16, one week before the contest, and the full Kangaroo mock (24 in 75) on Sat
+  Mar 13, each with its mistake review, then a 5-item check on the mock's weakest skill (both full mocks remind him there
+  is no penalty for wrong answers, so he answers every question). Sat Jan 23, the day before the AMC 8, is a light
+  confidence day: about 5 easy warm-ups, a one-screen strategy recap, and an early finish.
+- **Review**: memory checks due (+1/+3/+7 days, local) first, then his missed items (same kind, new numbers).
+- **Play**: one game, Speed Sprint (5 problems against the clock from the pages he is learning), with a **Play / Watch**
+  toggle; Watch = a demo bot that solves 3 problems (earns nothing, no time). Play time counts only after Today is done.
+- **Tokens only**: family-wallet 1.5.0 (byte-identical, pinned in tools/modules.json) pays no shards or rupees; the app's
+  own `TOKENS_ONLY` flag keeps its earning calls quiet too. His saved balances, tickets and approvals are never touched
+  (wallet 1.5 converts the old treasures once). The grown-up player earns nothing, as before.
+- **Dropped from his screens** (code kept, data kept): the Learn / Contest / My progress / More doors, the quest roads and
+  Levels & tests, Training camp, Homework helper, the Codex pages list, Word Wall, Contest Trail + trick cards, Kangaroo
+  Comeback, the race door, Diplomas, Ocarina, Secret Treasures, the Market, the AI coach chat (static hints stay), the
+  calm/ and classic/ links (both folders still ship). Direct links (#contest, #comeback…) open Home.
+- **Viewer**: the Codex pages draw their figures and tables with innerHTML; an HTML-only Trusted Types default policy lets
+  them render in the artifact viewer (scripts stay blocked).
+- **Tests**: test/v4-flow-e2e.mjs, test/v4-crawl-e2e.mjs (the controls table + every control clicked + dropped hash
+  routes + no reward UI), test/v4-migration-e2e.mjs, test/shots-v40.mjs (before) + the crawl's after shots, the grown-up
+  suites on the v4 screens. The older suites test the archived v3.9 screens through test/lib38/pw-legacy.mjs; their
+  payment assertions are listed in test/lib38/tokens-only.mjs (checked inverted: nothing pays now); wallet12-e2e and
+  treasure-e2e are retired (wallet 1.5 removed what they test).
 
 ## Grown-up player (v3.9)
 
