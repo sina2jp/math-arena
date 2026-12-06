@@ -1,4 +1,4 @@
-# Math Arena v3 (v3.8)
+# Math Arena v3 (v3.9)
 
 A calm, step-by-step practice game for AMC 8 (Jan 24, 2027) and Math Kangaroo Level 3-4 (Mar 18, 2027), built as one
 web page (React + esbuild). The player types a nickname on the device; nothing else about him is stored or sent.
@@ -18,6 +18,42 @@ web page (React + esbuild). The player types a nickname on the device; nothing e
 Every file is under 3.5 MB (`tools/package.mjs` checks this) and there are fewer than 60 files. The packaging step also
 scrubs every file (and every file inside the zips) for internal hosts, tool names and paths, and fails on any hit.
 The service worker only handles its own files (and `kit/`), never `classic/` or `calm/`.
+
+## Grown-up player (v3.9)
+
+A grown-up can play every quest in a separate run, completely apart from his. The family modules are byte-identical
+copies of family-wallet.js 1.4.1 and family-sync.js 1.3.3 (sha256 pinned in `tools/modules.json`; `tools/build.mjs`
+refuses other bytes; `test/family-sync-unit.mjs` checks them too).
+
+- **Who's playing?** A small card at the top of the Parent corner (Grown-ups): the wallet's own player switch
+  (`FW.mountPlayerSwitch`), "Grown-up progress is saved on this device only.", and, while the grown-up plays, its own
+  stats (minutes and lessons today, mastered units) and **My stats** (`FW.openPlayerStats`). His laptop: the switch to the
+  Grown-up asks the family PIN (no family PIN set: the app's own PIN, through `FW.configure({ checkPin })`); right after the
+  corner was unlocked with that PIN (within 2 minutes) the switch uses it at once: one PIN, held in memory only and
+  cleared after the switch attempt, when the corner closes and after 2 minutes; back to him is one tap; after 30 idle minutes his laptop returns to him. A grown-up device (sync role `grownup`) opens as the Grown-up,
+  and his run is view only there ("Viewing <name>'s run · view only"; it reads his copy from the family mirror).
+- **Top bar:** the same bar; the wallet's today chip and counter become the "Grown-up" badge (view only: "View only").
+- **Storage:** one wrapper, `src/player.js`; every app storage read/write goes through it (`test/grownup-unit.mjs` greps
+  for any other use). The Grown-up's own copy of `mathArena.v3.data.v1`, `.nickname`, `.comebackStart`, `.mockResults`,
+  `.active.v1`, `.sharpEyes`, `.tokenPending.v1`, `.tokenLedger.v1` is `<key>@gp`, plus its own book-quest marks in
+  `mathArena.v3.schoolSync.done@gp`. Everything else stays shared; inside the save, the PIN, the look and the AI switch/cap
+  are read from and written to HIS save. His keys never change and are never migrated; the Grown-up starts fresh (no copy
+  of the classic save). The mode is remembered at load: if the wallet flips the player under the page (the 30-minute
+  rule), saves are dropped and the app re-initializes as the new player at the next calm moment.
+- **Grown-up rules:** no shards, rupees, tokens, tickets or chests (the wallet ignores its earning calls); Secret
+  Treasures and the Market show a short note instead of his wallet; nothing counts toward his time, tokens, mastery,
+  graduation or the Hub summary (`FS.writeSummary` is never fed; the Grown-up's mastery goes to
+  `FW.player.reportMastery`). Everything is open: graduated units, every trick card and mini mock, Contest Day, every road
+  and level (Levels & tests: **Play** any level, **Test out** of any level). First visit: **Start at** Beginner (Meadow
+  road 1), Middle (Five Realms 3) or Advanced (Five Realms 5).
+- **Sync:** `FS.register` lists only his keys, as before; `@gp` keys never sync. An update of his keys while the
+  Grown-up plays never freezes or reloads the page.
+- **Switching:** the site reloads on `familyplayer:change`; the single-file preview (memory storage) re-initializes in
+  place, with a preview-only PIN 2468 shown on the PIN pads.
+- **Tests:** `test/grownup-e2e.mjs` (1440 and 390: PIN gate, placement, a Grown-up level test end to end with his keys
+  byte-identical, several switches, a grown-up device in view mode, the idle guard), `test/grownup-sync-e2e.mjs` (mock
+  backend, two kid laptops), `test/grownup-preview-e2e.mjs` (the preview in a sandboxed CSP frame),
+  `test/grownup-unit.mjs`, `test/shots-v39.mjs` (before/after).
 
 ## Simple & clear (v3.8)
 
