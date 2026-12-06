@@ -1,4 +1,4 @@
-# Math Arena v3 (v4.0)
+# Math Arena v3 (v4.0.1)
 
 A calm, step-by-step practice game for AMC 8 (Jan 24, 2027) and Math Kangaroo Level 3-4 (Mar 18, 2027), built as one
 web page (React + esbuild). The player types a nickname on the device; nothing else about him is stored or sent.
@@ -18,6 +18,30 @@ web page (React + esbuild). The player types a nickname on the device; nothing e
 Every file is under 3.5 MB (`tools/package.mjs` checks this) and there are fewer than 60 files. The packaging step also
 scrubs every file (and every file inside the zips) for internal hosts, tool names and paths, and fails on any hit.
 The service worker only handles its own files (and `kit/`), never `classic/` or `calm/`.
+
+## The grown-ups corner fix (v4.0.1)
+
+**Root cause** of "clicking Grown-ups shows *Oops, the quest tripped*" (right after the PIN): the corner's first section,
+Reports, fed the weekly **Speed race** reports (kind `race`: no `tally`, `problems`, `firstTry` or `top`) into the quest
+charts, and `MistakeChart` read `report.tally[...]` → `TypeError: Cannot read properties of undefined (reading 'concept')`.
+It needs at least 2 quest-or-race reports among the last 10 with a race among them, in his save or in the Grown-up's own
+@gp save (the race pops on the first quest of the week). The same code was in v3.9; a Grown-up run with a race made it show.
+
+- Races are not quests: the quest charts and the skill table take only reports that carry a tally; a race row in the
+  Sessions list reads "Speed race · N of 5 right" and opens the contest card.
+- Every corner reader is defensive: reports (null entries, a non-list, missing tally / items / top / trail / boss, dates
+  Safari can't parse), the shared **School Sync** code (read through a normalizer: books without tasks, items without
+  codexIds, weeks that are not a list no longer crash Home or the corner; the stored code is never rewritten by reading),
+  the Grown-up's stats line.
+- Each corner section has its own error boundary: a broken section shows "This part couldn't load · Copy details" and the
+  rest keeps working; the whole corner has one too (with Close).
+- The error screen always offers one big **Back to Home**. The last error is kept on this laptop only
+  (`mathArena.v3.lastError.v1`: message, stack top with file names only, where, app version, browser, time; no names, no
+  PINs, no storage values); the corner shows "Last problem: … · Copy details" so a report is one tap.
+- Tests: test/v401-crash-e2e.mjs (the exact failing states fail on the live v4.0 dist and pass here: races (two; one + a
+  quest; in the Grown-up's save; a race made the real way in the live v3.9 app), older report shapes, School Sync shapes,
+  the Hub 1.4 code and a v3.x-parser code through every screen; the click matrix at 1440 + 390; the error screen, the
+  details, a broken section), test/v401-migration-e2e.mjs (storage from the live v4.0 dist after a session: nothing lost).
 
 ## One focused path (v4.0)
 
